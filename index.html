@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030203">
+<title>TEAM RED — Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body class="locked">
+<canvas id="gl"></canvas>
+
+<div id="loader"><b>TEAM RED</b><span>INITIALIZING ARCHIVE...</span><i></i></div>
+
+<div id="intro" hidden>
+  <div class="glow"></div>
+  <button id="skip" type="button">SKIP INTRO</button>
+  <div id="lines"><p></p><p></p><p></p></div>
+  <div id="rline"></div>
+</div>
+
+<div id="portalui" hidden>
+  <h2>ENTER THE RED ESSENCE</h2>
+  <p>BEYOND THE ORDINARY.</p>
+  <button id="enter" type="button">ENTER</button>
+</div>
+<div id="flash"></div>
+
+<header id="hud" hidden>
+  <a class="brand" href="#home">TEAM RED</a>
+  <nav aria-label="Main"><a href="#home">HOME</a><a href="#archive">ARCHIVE</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
+  <div class="stat"><i></i>SYSTEM ONLINE<br>TEAM RED ARCHIVE</div>
+</header>
+
+<main id="site" hidden>
+  <section id="home">
+    <h1>TEAM RED</h1>
+    <p class="sub">EXPLORE THE ARCHIVE</p>
+    <p>AN INDEPENDENT COLLECTION OF DIGITAL RESOURCES.</p>
+  </section>
+  <section id="archive"><h2>ARCHIVE</h2><div id="cards"></div></section>
+  <section id="about"><h2></h2><p class="lead"></p><div id="blocks"></div></section>
+  <footer id="contact">
+    <b>TEAM RED</b>
+    <p>ALL FILES ARE FOR EDUCATIONAL PURPOSES ONLY.</p>
+    <p>NEVER MEANT TO BE SOLD.</p>
+    <nav aria-label="Footer">
+      <a id="gh" target="_blank" rel="noopener">GITHUB REPOSITORY</a>
+      <a id="ct" target="_blank" rel="noopener">CONTACT</a>
+      <button id="replay" type="button">REPLAY INTRO</button>
+      <button id="top" type="button">BACK TO TOP ↑</button>
+    </nav>
+    <small>© <span id="yr"></span> TEAM RED</small>
+  </footer>
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
