@@ -142,6 +142,76 @@ gl_FragColor=vec4(vec3(1.,.1,.15)*(s*l*2.+ring+.04),1.);}`,
 
   let state = 'load';
   let sy = 0, acc = 0;
+  // ---------- Extra 3D animations ----------
+  const red = (opacity) => new THREE.MeshBasicMaterial({ color: 0xff1a2e, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+
+  // Gyroscope rings around the core
+  const gyro = [3, 3.6, 4.2].map((r) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 8, 96), red(0.6));
+    ring.position.z = -4;
+    world.add(ring);
+    return ring;
+  });
+
+  // Waving cube corridor along the scroll path
+  const cubeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6, 0.6, 0.6));
+  const cubeMat = new THREE.LineBasicMaterial({ color: 0xff4652 });
+  const cubes = Array.from({ length: 48 }, (_, i) => {
+    const c = new THREE.LineSegments(cubeGeo, cubeMat);
+    c.userData = { side: i % 2 ? 1 : -1, z: -6 - i * 1.5 };
+    world.add(c);
+    return c;
+  });
+
+  // Comets streaking toward the viewer
+  const comets = Array.from({ length: 14 }, () => {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 3), red(0.8));
+    c.position.set(0, 0, 100);
+    scene.add(c);
+    return c;
+  });
+
+  // Click / tap shockwaves
+  const waves = [];
+  addEventListener('pointerdown', (e) => {
+    if (reduced || state !== 'site' || waves.length > 5) return;
+    const w = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.36, 48), red(1));
+    w.position.set(cam.position.x + (e.clientX / innerWidth - 0.5) * 6 * cam.aspect, cam.position.y - (e.clientY / innerHeight - 0.5) * 6, cam.position.z - 6);
+    scene.add(w);
+    waves.push(w);
+  });
+
+  function animateExtras(dt, t) {
+    if (reduced) return;
+    gyro.forEach((r, i) => {
+      r.rotation.x += dt * (0.5 + i * 0.25);
+      r.rotation.y += dt * (0.3 + i * 0.2) * (i % 2 ? -1 : 1);
+      r.scale.setScalar(1 + Math.sin(t * 2 + i) * 0.05);
+    });
+    core.scale.setScalar(1 + Math.sin(t * 3) * 0.08);
+    cubes.forEach((c, i) => {
+      const { side, z } = c.userData;
+      c.position.set(side * (6 + Math.sin(t + i * 0.4)), Math.sin(t * 1.5 + i * 0.5) * 3, z);
+      c.rotation.x += dt;
+      c.rotation.y += dt * 1.4;
+    });
+    comets.forEach((c) => {
+      c.position.z += dt * 40;
+      if (c.position.z > cam.position.z) c.position.set(cam.position.x + (Math.random() - 0.5) * 30, cam.position.y + (Math.random() - 0.5) * 18, cam.position.z - 40 - Math.random() * 50);
+    });
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const w = waves[i];
+      w.scale.addScalar(dt * 12);
+      w.material.opacity -= dt * 1.4;
+      if (w.material.opacity <= 0) {
+        scene.remove(w);
+        w.geometry.dispose();
+        w.material.dispose();
+        waves.splice(i, 1);
+      }
+    }
+  }
+
   const render = createAnamorphic(scene, reduced);
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
@@ -162,6 +232,7 @@ gl_FragColor=vec4(vec3(1.,.1,.15)*(s*l*2.+ring+.04),1.);}`,
       sy += (Math.min(1, scrollY / max) - sy) * (1 - Math.exp(-dt * (reduced ? 60 : 4)));
       cam.position.set(Math.sin(sy * 7) * 1.6, 0.4 - sy, 9 - sy * 70);
     }
+    animateExtras(dt, U.uTime.value);
     render(renderer, cam, dt, state === 'site' || state === 'portal');
   });
 
