@@ -78,3 +78,91 @@ function init() {
 
 // main.js builds the cards after its imports run, so start on the next tick.
 setTimeout(init, 0);
+
+/* ---------- Extra animations ---------- */
+function extras() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const make = (tag, id) => document.body.appendChild(Object.assign(document.createElement(tag), { id }));
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;z-index:60;background:linear-gradient(90deg,#b0001a,#ff4652,#fff);transform-origin:left;box-shadow:0 0 12px #ff1a2e}
+#trail{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+#scan{position:fixed;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent 46%,#ff1a2e12 50%,transparent 54%) 0 0/100% 220px;animation:scan 7s linear infinite}
+@keyframes scan{to{background-position:0 1100px}}
+.blk{animation:glow 3.5s ease-in-out infinite}
+.blk:nth-child(2){animation-delay:-1.2s}.blk:nth-child(3){animation-delay:-2.4s}
+@keyframes glow{50%{box-shadow:-6px 0 26px #ff1a2e66;translate:0 -6px}}
+.num{animation:num 2.8s ease-in-out infinite}
+@keyframes num{50%{color:#ff1a2ecc;text-shadow:0 0 24px #ff1a2e}}
+` }));
+  const prog = make('div', 'prog');
+  make('div', 'scan');
+
+  // Cursor / finger spark trail
+  const cv = make('canvas', 'trail');
+  const g = cv.getContext('2d');
+  let sparks = [];
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  size();
+  addEventListener('resize', size);
+  const emit = (x, y, n, speed) => {
+    for (let i = 0; i < n && sparks.length < 260; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * speed;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 });
+    }
+  };
+  addEventListener('pointermove', (e) => emit(e.clientX, e.clientY, 2, 1.2), { passive: true });
+  addEventListener('touchmove', (e) => emit(e.touches[0].clientX, e.touches[0].clientY, 3, 1.5), { passive: true });
+  addEventListener('pointerdown', (e) => emit(e.clientX, e.clientY, 40, 6));
+  (function draw() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = 'lighter';
+    sparks = sparks.filter((p) => (p.life -= 0.025) > 0);
+    for (const p of sparks) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      g.fillStyle = `rgba(255,${Math.round(40 + p.life * 150)},70,${p.life})`;
+      g.fillRect(p.x, p.y, 3 * p.life + 1, 3 * p.life + 1);
+    }
+    prog.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
+    requestAnimationFrame(draw);
+  })();
+
+  // Decode / scramble text on reveal and hover
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&<>/';
+  function scramble(el) {
+    if (el.dataset.busy) return;
+    el.dataset.busy = '1';
+    const text = el.textContent;
+    let n = 0;
+    const timer = setInterval(() => {
+      el.textContent = [...text].map((c, i) => (i < n || c === ' ' ? c : glyphs[(Math.random() * glyphs.length) | 0])).join('');
+      n += 0.6;
+      if (n > text.length + 1) {
+        clearInterval(timer);
+        el.textContent = text;
+        delete el.dataset.busy;
+      }
+    }, 30);
+  }
+  const seen = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) scramble(en.target); }));
+  document.querySelectorAll('#archive h2,#about h2,.card h3,.blk h3').forEach((el) => seen.observe(el));
+  document.querySelectorAll('#hud nav a,.brand,.card h3').forEach((el) => el.addEventListener('pointerenter', () => scramble(el)));
+
+  // Magnetic buttons
+  document.querySelectorAll('#enter,.dl,footer button,#torchbtn').forEach((b) => {
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.2}px ${(e.clientY - r.top - r.height / 2) * 0.35}px`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+  });
+
+  // Periodic title glitch
+  const title = document.querySelector('#home h1');
+  setInterval(() => title.animate(
+    [{ translate: '0', scale: 1 }, { translate: '-8px 2px', scale: 1.02 }, { translate: '9px -3px' }, { translate: '-3px 0' }, { translate: '0', scale: 1 }],
+    { duration: 280, easing: 'steps(5)' },
+  ), 4200);
+}
+setTimeout(extras, 0);
