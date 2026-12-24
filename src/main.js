@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { buildSite } from './cards.js';
 import { createAnamorphic } from './anamorphic.js';
+import './fx.js';
 import './styles.css';
 
 const $ = (s) => document.querySelector(s);
